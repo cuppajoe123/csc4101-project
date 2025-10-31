@@ -1,11 +1,15 @@
 type bop = 
   | Add
+  | Minus
   | Mult
+  | Divide
   | Leq
+  | Geq
 
 (** [typ] represents the type of an expression. *)
 type typ =
   | TInt
+  | TFloat
   | TBool
 
 type expr = 

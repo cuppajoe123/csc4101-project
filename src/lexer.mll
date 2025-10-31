@@ -5,6 +5,7 @@ open Parser
 let white = [' ' '\t']+
 let digit = ['0'-'9']
 let int = '-'? digit+
+let float = '-'? digit+ '.' digit+
 let letter = ['a'-'z' 'A'-'Z']
 let id = letter+
 
@@ -14,8 +15,15 @@ rule read =
   | "true" { TRUE }
   | "false" { FALSE }
   | "<=" { LEQ }
+  | ">=" { GEQ }
   | "*" { TIMES }
+  | "*." { TIMES_F }
+  | "/" { DIVIDE }
+  | "/." { DIVIDE_F }
   | "+" { PLUS }
+  | "+." { PLUS_F }
+  | "-" { MINUS }
+  | "-." { MINUS_F
   | "(" { LPAREN }
   | ")" { RPAREN }
   | "let" { LET }
@@ -26,7 +34,9 @@ rule read =
   | "else" { ELSE }
   | ":" {COLON}
   | "int" {INT_TYPE}
+  | "float" { FLOAT_TYPE }
   | "bool" {BOOL_TYPE}
   | id { ID (Lexing.lexeme lexbuf) }
   | int { INT (int_of_string (Lexing.lexeme lexbuf)) }
+  (* do I need a similar line for floats? *)
   | eof { EOF }
