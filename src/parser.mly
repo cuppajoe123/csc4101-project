@@ -3,6 +3,7 @@ open Ast
 %}
 
 %token <int> INT
+%token <float> FLOAT
 %token <string> ID
 %token TRUE
 %token FALSE
@@ -38,10 +39,11 @@ open Ast
 %left PLUS_F
 %left MINUS
 %left MINUS_F
-%left TIMES
-%left TIMES_F
 %left DIVIDE
 %left DIVIDE_F
+%left TIMES
+%left TIMES_F
+
 
 
 %start <Ast.expr> prog

@@ -1,8 +1,12 @@
 type bop = 
   | Add
+  | Add_f
   | Minus
+  | Minus_f
   | Mult
+  | Mult_f
   | Divide
+  | Divide_f
   | Leq
   | Geq
 

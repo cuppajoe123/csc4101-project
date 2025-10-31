@@ -63,14 +63,16 @@ let round_dfrac d x =
 
 (** [typeof env e] is the type of [e] in context [env]. 
     Raises: [Failure] if [e] is not well typed in [env]. *)
-let rec typeof env = function
+let rec typeof env e =
+  match e with
   | Int _ -> TInt
+  | Float _ -> TFloat
   | Bool _ -> TBool
   | Var x -> lookup env x
   | Let (x, t ,e1, e2) -> typeof_let env x t e1 e2
   | Binop (bop, e1, e2) -> typeof_bop env bop e1 e2
   | If (e1, e2, e3) -> typeof_if env e1 e2 e3
-  | _ -> failwith "TODO"
+(*  | _ -> failwith "TODO" *)
   
 (** Helper function for [typeof]. *)
 and typeof_let env x t e1 e2 = 
@@ -85,9 +87,18 @@ and typeof_let env x t e1 e2 =
 and typeof_bop env bop e1 e2 =
   let t1, t2 = typeof env e1, typeof env e2 in
   match bop, t1, t2 with
-  | Add, TInt, TInt 
+  | Add, TInt, TInt -> TInt
+  | Add_f, TFloat, TFloat -> TFloat
+  | Minus, TInt, TInt -> TInt
+  | Minus_f, TFloat, TFloat -> TFloat
   | Mult, TInt, TInt -> TInt
+  | Mult_f, TFloat, TFloat -> TFloat
+  | Divide, TInt, TInt -> TInt
+  | Divide_f, TFloat, TFloat -> TFloat
   | Leq, TInt, TInt -> TBool
+  | Leq, TFloat, TFloat -> TBool
+  | Geq, TInt, TInt -> TBool
+  | Geq, TFloat, TFloat -> TBool
   | _ -> failwith bop_err
   
 (** Helper function for [typeof]. *)
@@ -106,7 +117,7 @@ and typeof_if env e1 e2 e3 =
 (** [typecheck e] checks whether [e] is well typed in
   the empty environment. Raises: [Failure] if not. *)
 let typecheck e =
-  ignore (typeof empty e)
+  typeof empty e
 
 (** [subst e v x] is [e] with [v] substituted for [x], that
     is, [e{v/x}]. *)
@@ -114,6 +125,7 @@ let rec subst e v x = match e with
   | Var y -> if x = y then v else e
   | Bool _ -> e
   | Int _ -> e
+  | Float _ -> e
   | Binop (bop, e1, e2) -> Binop (bop, subst e1 v x, subst e2 v x)
   | Let (y, t, e1, e2) ->
     let e1' = subst e1 v x in
@@ -122,16 +134,16 @@ let rec subst e v x = match e with
     else Let (y, t, e1', subst e2 v x)
   | If (e1, e2, e3) -> 
     If (subst e1 v x, subst e2 v x, subst e3 v x)
-  | _ -> failwith "TODO"
+(*  | _ -> failwith "TODO" *)
   
 (** [eval e] the [v]such that [e ==> v]. *)
 let rec eval (e : expr) : expr = match e with
-  | Int _ | Bool _ -> e
+  | Int _ | Float _ | Bool _ -> e
   | Var _ -> failwith unbound_var_err
   | Binop (bop, e1, e2) -> eval_bop bop e1 e2
   | Let (x, _, e1, e2) -> subst e2 (eval e1) x|> eval
   | If (e1, e2, e3) -> eval_if e1 e2 e3
-  | _ -> failwith "TODO"
+(*  | _ -> failwith "TODO" *)
 
 (** [eval_let x e1 e2] is the [v] such that [let x = e1 in e2 ==> v]. *) 
 and eval_let x e1 e2 = 
@@ -143,8 +155,17 @@ and eval_let x e1 e2 =
 and eval_bop bop e1 e2 = 
   match bop, eval e1, eval e2 with
   | Add, Int a, Int b -> Int (a + b)
+  | Add_f, Float a, Float b -> Float (round_dfrac 2 (a +. b))
+  | Minus, Int a, Int b -> Int (a - b)
+  | Minus_f, Float a, Float b -> Float (round_dfrac 2 (a -. b))
   | Mult, Int a, Int b -> Int (a * b)
-  | Leq , Int a, Int b -> Bool (a <= b)
+  | Mult_f, Float a, Float b -> Float (round_dfrac 2 (a *. b))
+  | Divide, Int a, Int b -> Int (a / b)
+  | Divide_f, Float a, Float b -> Float (round_dfrac 2 (a /. b))
+  | Leq, Int a, Int b -> Bool (a <= b)
+  | Leq, Float a, Float b -> Bool (a <= b)
+  | Geq, Int a, Int b -> Bool (a >= b)
+  | Geq, Float a, Float b -> Bool (a >= b)
   | _ -> failwith bop_err
 
 (** [eval_if e1 e2 e3] is the [v] such that [if e1 then e2 ==> v]. *) 
@@ -158,5 +179,5 @@ and eval_if e1 e2 e3 =
     evaluating, and converting the result to string. *)
 let interp (s : string) : expr =
   let e = parse s in
-  typecheck e;
+  let _ = typecheck e in
   eval e

@@ -23,7 +23,7 @@ rule read =
   | "+" { PLUS }
   | "+." { PLUS_F }
   | "-" { MINUS }
-  | "-." { MINUS_F
+  | "-." { MINUS_F }
   | "(" { LPAREN }
   | ")" { RPAREN }
   | "let" { LET }
@@ -38,5 +38,5 @@ rule read =
   | "bool" {BOOL_TYPE}
   | id { ID (Lexing.lexeme lexbuf) }
   | int { INT (int_of_string (Lexing.lexeme lexbuf)) }
-  (* do I need a similar line for floats? *)
+  | float { FLOAT (float_of_string (Lexing.lexeme lexbuf)) }
   | eof { EOF }
