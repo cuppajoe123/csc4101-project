@@ -96,6 +96,35 @@ let tests = [
   make_t "invalid guard_float" if_guard_err "if 1.0 then 2 else 3";
   make_t "invalid leq_float" bop_err "true <= 1.0";
   make_t "invalid geq_float" bop_err "true >= 1.0";
+
+  (* student tests *)
+
+  make_i "neg_int" (-22) "-22";
+  make_i "add_neg" (-11) "-22 + 11";
+  make_i "sub_neg" 33 "22 - -11";
+  make_i "mul_neg" (-242) "-22 * 11";
+  make_i "div_neg" (-2) "-22 / 11";
+  make_i "div_zero" 0 "0 / 11";
+
+  make_f "neg_float" (-22.2) "-22.2";
+  make_f "add_neg_f" (-10.7) "-22.2 +. 11.5";
+  make_f "sub_neg_f" 10.7 " -11.5 -. -22.2";
+  make_f "zero_div_f" 0.0 "0.0 /. 22.2";
+
+  make_i "let_dependency" 11 "let x : int = 10 in let y : int = x + 1 in y";
+
+  make_b "if_guard_let" true "if let x : bool = 1 <= 10 in x then true else false";
+  make_i "nested_if" 10 "if if false then true else true then 10 else 20";
+
+  make_t "if_branch_mismatch" if_branch_err "if true then 1 else 1.0";
+  make_t "if_branch_mismatch_2" if_branch_err "if false then 1.0 else 1";
+  make_t "annotation_mismatch_bool" annotation_err "let x : bool = 1 in x";
+  make_t "annotation_mismatch_int" annotation_err "let x : int = true in x";
+  make_t "annotation_mismatch_float" annotation_err "let x : float = false in x";
+  make_t "unbound_in_expr" unbound_var_err "10 + y";
+  make_t "unbound_in_let" unbound_var_err "let x : int = y + 1 in x";
 ]
+
+
 
 let _ = run_test_tt_main ("suite" >::: tests)
